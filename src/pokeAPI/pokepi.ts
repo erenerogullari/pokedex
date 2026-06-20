@@ -4,7 +4,7 @@ import { Cache } from "./pokecache.js";
 export class PokeAPI {
     private static readonly baseURL = "https://pokeapi.co/api/v2";
     private locationCache = new Cache<LocationsResult>(100000);
-    private pokemonCache = new Cache<PokemonEncounterResult>(100000);
+    private pokemonEncounterCache = new Cache<PokemonEncounterResult>(100000);
 
     constructor() {}
 
@@ -31,7 +31,7 @@ export class PokeAPI {
 
     async fetchLocation(name: string): Promise<PokemonEncounterResult> {
         // Retrieve from cache if exists
-        const cached = this.pokemonCache.get(name);
+        const cached = this.pokemonEncounterCache.get(name);
         if (cached) {
             return cached.val;
         }
@@ -44,8 +44,17 @@ export class PokeAPI {
 
         // Store in cache
         const pokemonEncounterResult = (await result.json()) as PokemonEncounterResult;
-        this.pokemonCache.add(name, pokemonEncounterResult);
+        this.pokemonEncounterCache.add(name, pokemonEncounterResult);
         return pokemonEncounterResult;
+    }
+
+    async fetchPokemon(pokemon: string): Promise<Pokemon> {
+        const result = await fetch(`${PokeAPI.baseURL}/pokemon/${pokemon}`, {
+            method: "GET",
+            mode: "cors",
+        });
+
+        return (await result.json()) as Pokemon;
     }
 }
 
@@ -68,10 +77,14 @@ export type Location = {
 };
 
 export type PokemonEncounter = {
-    pokemon: Pokemon;
+    pokemon: {
+        name: string;
+        url: string;
+    };
 };
 
 export type Pokemon = {
+    id: number;
     name: string;
-    url: string;
+    base_experience: number;
 };

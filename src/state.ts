@@ -3,8 +3,9 @@ import { createInterface, type Interface } from "node:readline";
 import { commandHelp } from "./commands/help.js";
 import { commandExit } from "./commands/exit.js";
 import { commandMap, commandMapBack } from "./commands/map.js";
-import { PokeAPI } from "./pokeAPI/pokepi.js";
+import { PokeAPI, Pokemon } from "./pokeAPI/pokepi.js";
 import { commandExplore } from "./commands/explore.js";
+import { commandCatch } from "./commands/catch.js";
 
 export type CLICommand = {
     name: string;
@@ -18,6 +19,7 @@ export type State = {
     pokeAPI: PokeAPI;
     nextLocationsURL?: string;
     prevLocationsURL?: string;
+    pokedex: Record<string, Pokemon>;
 };
 
 export function getCommands(): Record<string, CLICommand> {
@@ -47,6 +49,11 @@ export function getCommands(): Record<string, CLICommand> {
             description: "Explore the map.",
             callback: commandExplore,
         },
+        catch: {
+            name: "catch",
+            description: "Catch a pokemon",
+            callback: commandCatch,
+        },
     };
 }
 
@@ -65,5 +72,6 @@ export function initState() {
         pokeAPI: new PokeAPI(),
         nextLocationsURL: undefined,
         prevLocationsURL: undefined,
+        pokedex: {},
     } as State;
 }
