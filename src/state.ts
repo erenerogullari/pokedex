@@ -6,6 +6,7 @@ import { commandMap, commandMapBack } from "./commands/map.js";
 import { PokeAPI, Pokemon } from "./pokeAPI/pokepi.js";
 import { commandExplore } from "./commands/explore.js";
 import { commandCatch } from "./commands/catch.js";
+import { commandInspect } from "./commands/inspect.js";
 
 export type CLICommand = {
     name: string;
@@ -53,6 +54,11 @@ export function getCommands(): Record<string, CLICommand> {
             name: "catch",
             description: "Catch a pokemon",
             callback: commandCatch,
+        },
+        inspect: {
+            name: "inspect",
+            description: "Inspect a caught pokemon",
+            callback: commandInspect,
         },
     };
 }
