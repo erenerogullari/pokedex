@@ -4,11 +4,12 @@ import { commandHelp } from "./commands/help.js";
 import { commandExit } from "./commands/exit.js";
 import { commandMap, commandMapBack } from "./commands/map.js";
 import { PokeAPI } from "./pokeAPI/pokepi.js";
+import { commandExplore } from "./commands/explore.js";
 
 export type CLICommand = {
     name: string;
     description: string;
-    callback: (state: State) => Promise<void>;
+    callback: (state: State, ...args: string[]) => Promise<void>;
 };
 
 export type State = {
@@ -40,6 +41,11 @@ export function getCommands(): Record<string, CLICommand> {
             name: "mapb",
             description: "Display previous 20 location areas.",
             callback: commandMapBack,
+        },
+        explore: {
+            name: "explore",
+            description: "Explore the map.",
+            callback: commandExplore,
         },
     };
 }
