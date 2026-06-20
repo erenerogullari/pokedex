@@ -1,0 +1,63 @@
+import { stdin, stdout } from "node:process";
+import { createInterface, type Interface } from "node:readline";
+import { commandHelp } from "./commands/help.js";
+import { commandExit } from "./commands/exit.js";
+import { commandMap, commandMapBack } from "./commands/map.js";
+import { PokeAPI } from "./pokeAPI/pokepi.js";
+
+export type CLICommand = {
+    name: string;
+    description: string;
+    callback: (state: State) => Promise<void>;
+};
+
+export type State = {
+    interface: Interface;
+    commands: Record<string, CLICommand>;
+    pokeAPI: PokeAPI;
+    nextLocationsURL?: string;
+    prevLocationsURL?: string;
+};
+
+export function getCommands(): Record<string, CLICommand> {
+    return {
+        help: {
+            name: "help",
+            description: "Displays a help message.",
+            callback: commandHelp,
+        },
+        exit: {
+            name: "exit",
+            description: "Exits the pokedex.",
+            callback: commandExit,
+        },
+        map: {
+            name: "map",
+            description: "Display next 20 location areas.",
+            callback: commandMap,
+        },
+        mapb: {
+            name: "mapb",
+            description: "Display previous 20 location areas.",
+            callback: commandMapBack,
+        },
+    };
+}
+
+export function initState() {
+    const rl = createInterface({
+        input: stdin,
+        output: stdout,
+        prompt: "Pokedex > ",
+    });
+
+    const commands = getCommands();
+
+    return {
+        interface: rl,
+        commands: commands,
+        pokeAPI: new PokeAPI(),
+        nextLocationsURL: undefined,
+        prevLocationsURL: undefined,
+    } as State;
+}
